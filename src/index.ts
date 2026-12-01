@@ -57,7 +57,7 @@ export default async function statuslineExtension(pi: ExtensionAPI): Promise<voi
           if (renderCurrentFooter) renderCurrentFooter = undefined;
           getExtensionStatuses = () => EMPTY_EXTENSION_STATUSES;
         },
-        invalidate(): void {},
+        invalidate(): void { },
         render(width: number): string[] {
           const data = collectStatuslineData(ctx, pi, footerData, eventWidgets.values, {
             config,
@@ -199,7 +199,7 @@ function collectStatuslineData(
     git:
       options.git ??
       (collectGit
-        ? getGitInfo(pi, ctx.cwd, footerData.getGitBranch(), options.requestRender ?? (() => {}))
+        ? getGitInfo(pi, ctx.cwd, footerData.getGitBranch(), options.requestRender ?? (() => { }))
         : EMPTY_GIT_INFO),
     cwd: ctx.cwd,
     activeToolCount: pi.getActiveTools().length,
