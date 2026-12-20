@@ -45,6 +45,58 @@ describe("collectSessionMetrics", () => {
     });
   });
 
+  it("counts usage across the whole session while counting messages on the branch", () => {
+    const branch = [
+      { type: "message", message: { role: "user", timestamp: 1000 } },
+      {
+        type: "message",
+        message: {
+          role: "assistant",
+          timestamp: 2000,
+          usage: { input: 100, output: 50, cost: { total: 0.01 } },
+        },
+      },
+      {
+        type: "message",
+        message: {
+          role: "toolResult",
+          timestamp: 3000,
+          usage: { input: 10, cacheRead: 5, cost: { total: 0.02 } },
+        },
+      },
+    ];
+    const all = [
+      ...branch,
+      {
+        type: "message",
+        timestamp: 9000,
+        message: {
+          role: "assistant",
+          usage: { input: 200, output: 100, cost: { total: 0.04 } },
+        },
+      },
+      { type: "usage", usage: { input: 20, output: 10, cost: { total: 0.05 } } },
+      { type: "compaction", usage: { input: 5, output: 2, cost: { total: 0.03 } } },
+      { type: "branch_summary", usage: { input: 1, output: 1, cost: { total: 0.03 } } },
+    ];
+
+    const metrics = collectSessionMetrics(branch, all);
+
+    expect(metrics).toMatchObject({
+      inputTokens: 336,
+      outputTokens: 163,
+      cacheReadTokens: 5,
+      cacheWriteTokens: 0,
+      totalTokens: 504,
+      userMessages: 1,
+      assistantMessages: 1,
+      toolResults: 1,
+      firstTimestampMs: 1000,
+      lastTimestampMs: 3000,
+    });
+    expect(metrics.costUsd).toBeCloseTo(0.18, 10);
+  });
+
   it("collects the latest assistant turn metrics", () => {
     expect(
       collectTurnMetrics([

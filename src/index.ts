@@ -206,7 +206,7 @@ function collectStatuslineData(
     usingSubscription: ctx.model ? ctx.modelRegistry.isUsingOAuth(ctx.model) : false,
     contextTokens: contextUsage?.tokens ?? undefined,
     contextMaxTokens: contextUsage?.contextWindow,
-    metrics: collectSessionMetrics(ctx.sessionManager.getBranch()),
+    metrics: collectSessionMetrics(ctx.sessionManager.getBranch(), ctx.sessionManager.getEntries()),
     turnMetrics: collectTurnMetrics(ctx.sessionManager.getEntries()),
     eventWidgets,
   };

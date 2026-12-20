@@ -22,7 +22,10 @@ interface MessageLike {
   usage?: unknown;
 }
 
-export function collectSessionMetrics(entries: readonly unknown[]): SessionMetrics {
+export function collectSessionMetrics(
+  entries: readonly unknown[],
+  usageEntries: readonly unknown[] = entries,
+): SessionMetrics {
   const metrics: SessionMetrics = {
     inputTokens: 0,
     outputTokens: 0,
@@ -57,10 +60,25 @@ export function collectSessionMetrics(entries: readonly unknown[]): SessionMetri
     if (message.role === "user") metrics.userMessages += 1;
     if (message.role === "toolResult") metrics.toolResults += 1;
     if (message.role === "compactionSummary") metrics.compactions += 1;
-    if (message.role !== "assistant") continue;
+    if (message.role === "assistant") metrics.assistantMessages += 1;
+  }
 
-    metrics.assistantMessages += 1;
-    const usage = getUsage(message.usage);
+  for (const entry of usageEntries) {
+    let usage: UsageLike | undefined;
+    if (isRecord(entry)) {
+      if (
+        entry.type === "usage" ||
+        entry.type === "branch_summary" ||
+        entry.type === "compaction"
+      ) {
+        usage = getUsage(entry.usage);
+      } else {
+        const message = getMessage(entry);
+        if (message?.role === "assistant" || message?.role === "toolResult") {
+          usage = getUsage(message.usage);
+        }
+      }
+    }
     if (!usage) continue;
 
     const input = numberOrZero(usage.input);
